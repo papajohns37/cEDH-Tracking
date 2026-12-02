@@ -86,11 +86,60 @@ function doPost(e) {
   }
 }
 
-function doGet() {
-  return json_({ok:true, service:'cEDH Match Tracker receiver', sheet:SHEET_NAME});
+function doGet(e) {
+  const params = (e && e.parameter) ? e.parameter : {};
+  const action = String(params.action || 'status').toLowerCase();
+  let result;
+
+  if (action === 'read') {
+    try {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const sheet = ss.getSheetByName(SHEET_NAME);
+
+      if (!sheet || sheet.getLastRow() < 2 || sheet.getLastColumn() < 1) {
+        result = {ok:true, sheet:SHEET_NAME, count:0, data:[]};
+      } else {
+        const values = sheet.getDataRange().getDisplayValues();
+        const headers = values.shift().map(h => String(h).trim());
+
+        const data = values
+          .filter(row => row.some(value => value !== ''))
+          .map(row => {
+            const record = {};
+            headers.forEach((header, index) => {
+              if (header) record[header] = row[index] == null ? '' : row[index];
+            });
+            return record;
+          })
+          .filter(record => record.match_id || record.commander_played || record.outcome);
+
+        result = {ok:true, sheet:SHEET_NAME, count:data.length, data:data};
+      }
+    } catch (err) {
+      result = {ok:false, error:String(err && err.message ? err.message : err)};
+    }
+  } else {
+    result = {
+      ok:true,
+      service:'cEDH Match Tracker receiver',
+      sheet:SHEET_NAME
+    };
+  }
+
+  // JSONP allows the static website to read the sheet across origins.
+  // Only simple JavaScript callback identifiers are accepted.
+  const callback = String(params.callback || '');
+  if (callback && /^[A-Za-z_$][0-9A-Za-z_$]{0,80}$/.test(callback)) {
+    return ContentService
+      .createTextOutput(callback + '(' + JSON.stringify(result) + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+
+  return json_(result);
 }
 
 function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
