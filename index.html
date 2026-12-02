@@ -27,7 +27,9 @@ textarea{min-height:78px;resize:vertical}input:focus,select:focus,textarea:focus
 details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}summary{cursor:pointer;font-weight:800;color:var(--accent2);padding:4px 0}
 .session-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.recent{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.recent:first-child{border-top:0}.recent strong{display:block}.recent .meta{font-size:12px;color:var(--muted);margin-top:3px}
 .tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#25364c;color:#c9d8e8;font-size:11px;font-weight:800;margin-right:5px}.tag.win{color:#a5f0ce;background:#163e34}.tag.loss{color:#ffb3b8;background:#47252d}.tag.draw{color:#ffe0a4;background:#493a20}
-.notice{border:1px solid #4b674f;background:#152a28;border-radius:12px;padding:10px 12px;font-size:12px;color:#c9e8df}.warning{border-color:#705a31;background:#302718;color:#f8e0ae}.field.priority{background:#1b302f;border:1px solid #477c70;border-radius:12px;padding:9px}.field.priority label{color:var(--accent2)}
+.notice{border:1px solid #4b674f;background:#152a28;border-radius:12px;padding:10px 12px;font-size:12px;color:#c9e8df}.warning{border-color:#705a31;background:#302718;color:#f8e0ae}
+.autocomplete{position:relative;min-width:0}.autocomplete-list{position:absolute;z-index:30;top:calc(100% + 5px);left:0;right:0;max-height: min(48vh,280px);overflow-y:auto;background:#17263a;border:1px solid #49627e;border-radius:12px;box-shadow:0 12px 28px #0008;padding:5px;display:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.autocomplete-list.open{display:block}.autocomplete-option{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;color:var(--text);padding:12px 10px;min-height:44px;font:inherit;line-height:1.3}.autocomplete-option:active,.autocomplete-option[aria-selected="true"]{background:#25483f;color:var(--accent2)}.autocomplete-empty{padding:11px;color:var(--muted);font-size:13px}
+
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart-card{background:#0d1727;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}.chart-card h3{font-size:13px;margin:0 0 8px}.chart-card canvas{width:100%;max-height:250px}
 .empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
 hr{border:0;border-top:1px solid var(--line);margin:15px 0}.hidden{display:none!important}
@@ -60,7 +62,7 @@ footer{max-width:920px;margin:auto;padding:0 16px 24px;color:var(--muted);font-s
 <div class="grid">
 <div class="field"><label>My seat *</label><div class="pills" data-pills="seat"><button type="button" class="pill" data-value="1">Seat 1</button><button type="button" class="pill" data-value="2">Seat 2</button><button type="button" class="pill" data-value="3">Seat 3</button><button type="button" class="pill" data-value="4">Seat 4</button></div></div>
 <div class="field"><label>Opening hand kept *</label><div class="pills" data-pills="mulligan_size"><button type="button" class="pill" data-value="7">7</button><button type="button" class="pill" data-value="6">6</button><button type="button" class="pill" data-value="5">5</button><button type="button" class="pill" data-value="4">4</button><button type="button" class="pill" data-value="<=3">≤3</button></div></div>
-<div class="field full"><label>Commander played *</label><input id="commander_played" list="commanderList" placeholder="Search or type a commander…" autocomplete="off" required><datalist id="commanderList">
+<div class="field full"><label>Commander played *</label><input id="commander_played" data-commander-autocomplete placeholder="Search or type a commander…" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Commander played" required><datalist id="commanderList">
 <option>Etali, Primal Conqueror // Etali, Primal Sickness</option><option>Rograkh, Son of Rohgahh / Thrasios, Triton Hero</option><option>Kinnan, Bonder Prodigy</option><option>Blue Farm (Tymna the Weaver / Kraum, Ludevic's Opus)</option><option>Rograkh, Son of Rohgahh / Silas Renn, Seeker Adept</option><option>Najeela, the Blade-Blossom</option><option>Tivit, Seller of Secrets</option><option>Magda, Brazen Outlaw</option>
 </datalist><div class="tiny">Custom commander names are remembered on this device.</div></div>
 <div class="field"><label>Outcome *</label><div class="pills" data-pills="outcome"><button type="button" class="pill" data-value="Win">Win</button><button type="button" class="pill" data-value="Loss">Loss</button><button type="button" class="pill" data-value="Draw">Draw</button></div></div>
@@ -71,16 +73,16 @@ footer{max-width:920px;margin:auto;padding:0 16px 24px;color:var(--muted);font-s
 <details id="optionalDetails"><summary>All optional match details</summary><div class="grid" style="margin-top:12px">
 <div class="field"><label>Ending turn</label><input id="ending_turn_optional" inputmode="numeric" placeholder="Turn number / IDK"></div>
 <div class="field"><label>Hand type</label><select id="hand_type"><option value="">— Select —</option><option>Turbo</option><option>Strong Later Push</option><option>Value Engine</option><option>Desperation Keep</option><option>Interaction Heavy</option></select></div>
-<div class="field"><label>Seat 1 deck</label><input id="seat_1_deck" list="commanderList" placeholder="Seat 1 commander"></div>
-<div class="field"><label>Seat 2 deck</label><input id="seat_2_deck" list="commanderList" placeholder="Seat 2 commander"></div>
-<div class="field"><label>Seat 3 deck</label><input id="seat_3_deck" list="commanderList" placeholder="Seat 3 commander"></div>
-<div class="field"><label>Seat 4 deck</label><input id="seat_4_deck" list="commanderList" placeholder="Seat 4 commander"></div>
+<div class="field"><label>Seat 1 deck</label><input id="seat_1_deck" data-commander-autocomplete placeholder="Seat 1 commander" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
+<div class="field"><label>Seat 2 deck</label><input id="seat_2_deck" data-commander-autocomplete placeholder="Seat 2 commander" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
+<div class="field"><label>Seat 3 deck</label><input id="seat_3_deck" data-commander-autocomplete placeholder="Seat 3 commander" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
+<div class="field"><label>Seat 4 deck</label><input id="seat_4_deck" data-commander-autocomplete placeholder="Seat 4 commander" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
 <div class="field"><label>Who won?</label><select id="who_won"><option value="">— Select —</option><option>Seat 1</option><option>Seat 2</option><option>Seat 3</option><option>Seat 4</option><option>Draw</option><option>N/A</option></select></div>
 <div class="field" id="draw_reason_field"><label>Draw reason</label><select id="draw_reason"><option value="">— Select —</option><option>Timer Expired</option><option>Board Stalemate</option><option>Two Players in Winning Position</option><option>Forced</option><option>Intentional Draw</option><option>Other</option></select></div>
 <div class="field" id="draw_context_field"><label>Draw context</label><select id="draw_context"><option value="">— Select —</option><option>Fumbled Winning Position</option><option>Clawed From Behind</option><option>Even Footing</option><option>Intentional/Forced</option></select></div>
 <div class="field" id="loss_reason_field"><label>Loss reason</label><select id="loss_reason"><option value="">— Select —</option><option>Mistake During Jam</option><option>Interacted at Wrong Time</option><option>Short Resources</option><option>Heavily Targeted</option><option>Bad Hand</option><option>Seat Order</option><option>Mana Screw</option><option>Opponent Mistake</option><option>Opponent Faster</option></select></div>
 <div class="field" id="win_method_field"><label>Win method</label><select id="win_method"><option value="">— Select —</option><option>First to Jam</option><option>Second to Jam</option><option>Third to Jam</option><option>Repeated Pushes</option><option>Overwhelming Resources</option><option>Ignored Until Late</option></select></div>
-</div><p class="tiny">Outcome-relevant fields are highlighted here; every optional field appears only once.</p></details>
+</div><p class="tiny">Optional details are recorded only when you choose to fill them in.</p></details>
 <div id="deckSpecific" class="hidden" style="display:grid;gap:10px;margin-top:12px">
 <details id="etaliDetails"><summary>Etali deck diagnostics</summary><div id="etaliFields" class="grid" style="margin-top:12px"></div></details>
 <details id="rogthrasDetails"><summary>RogThras deck diagnostics</summary><div id="rogthrasFields" class="grid" style="margin-top:12px"></div></details>
@@ -132,7 +134,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(matches));localStorage.s
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setPill(name,value){document.querySelectorAll(`[data-pills="${name}"] .pill`).forEach(b=>b.classList.toggle('selected',b.dataset.value===value))}
 function getPill(name){return document.querySelector(`[data-pills="${name}"] .pill.selected`)?.dataset.value||''}
-document.querySelectorAll('[data-pills] .pill').forEach(b=>b.addEventListener('click',()=>{const wrap=b.closest('[data-pills]');wrap.querySelectorAll('.pill').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');if(wrap.dataset.pills==='outcome')renderOutcomeFields()}));
+document.querySelectorAll('[data-pills] .pill').forEach(b=>b.addEventListener('click',()=>{const wrap=b.closest('[data-pills]');wrap.querySelectorAll('.pill').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')}));
 function sessionApply(){setPill('is_tournament',session.is_tournament||'Yes');$('session_deck_version').value=session.deck_version||'';$('session_event_setting').value=session.event_setting||'';$('session_round_type').value=session.round_type||''}
 ['session_deck_version','session_event_setting','session_round_type'].forEach(id=>$(id).addEventListener('input',sessionSave));
 document.querySelector('[data-pills="is_tournament"]').addEventListener('click',()=>setTimeout(sessionSave,0));
@@ -141,12 +143,6 @@ $('resetSession').onclick=()=>{session={is_tournament:'Yes',deck_version:'',even
 sessionApply();
 
 function field(key,label,opts,placeholder='— Select —'){return `<div class="field"><label>${esc(label)}</label><select id="${key}"><option value="">${placeholder}</option>${opts.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>`}
-function renderOutcomeFields(){
-const outcome=getPill('outcome');
-const priority={Win:['win_method_field'],Loss:['loss_reason_field'],Draw:['draw_reason_field','draw_context_field']}[outcome]||[];
-['draw_reason_field','draw_context_field','loss_reason_field','win_method_field'].forEach(id=>$(id)?.classList.toggle('priority',priority.includes(id)));
-if(priority.length)$('optionalDetails').open=true;
-}
 function isEtali(v){return /etali/i.test(v)}function isRog(v){return /rograkh|thrasios|rogthras/i.test(v)}
 function renderDeckFields(){
 const c=$('commander_played').value;
@@ -158,6 +154,30 @@ $('etaliFields').innerHTML=etali?field('etali_turn_cast','Etali turn cast',['1',
 $('rogthrasFields').innerHTML=rog?`<div class="field"><label>RogThras Turn 3 mana</label><input id="rogthras_t3_mana" inputmode="numeric" placeholder="0–12+"></div>`:'';
 }
 $('commander_played').addEventListener('input',renderDeckFields);
+
+// Touch-friendly searchable commander picker; avoids browser-dependent datalist popups.
+const commanderDefaults=[...$('commanderList').options].map(o=>o.value);
+function commanderChoices(){return [...new Set([...commanderDefaults,...load(COMMANDERS,[])])].filter(Boolean).sort((a,b)=>a.localeCompare(b));}
+const commanderPickers=[];
+function setupCommanderPicker(input){
+ const wrap=document.createElement('div');wrap.className='autocomplete';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+ const list=document.createElement('div');list.className='autocomplete-list';list.setAttribute('role','listbox');wrap.appendChild(list);
+ input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');
+ let active=-1;
+ function close(){list.classList.remove('open');input.setAttribute('aria-expanded','false');active=-1;}
+ function choose(value){input.value=value;close();input.dispatchEvent(new Event('input',{bubbles:true}));}
+ function draw(){const q=input.value.trim().toLocaleLowerCase();const matches=commanderChoices().filter(v=>!q||v.toLocaleLowerCase().includes(q)).slice(0,30);list.replaceChildren();
+  if(!matches.length){const empty=document.createElement('div');empty.className='autocomplete-empty';empty.textContent='No saved match. You can use the name you typed.';list.appendChild(empty)}
+  matches.forEach((value,i)=>{const option=document.createElement('button');option.type='button';option.className='autocomplete-option';option.setAttribute('role','option');option.setAttribute('aria-selected',String(i===active));option.textContent=value;option.addEventListener('pointerdown',e=>{e.preventDefault();choose(value)});list.appendChild(option)});
+  list.classList.add('open');input.setAttribute('aria-expanded','true');
+ }
+ input.addEventListener('focus',draw);input.addEventListener('input',()=>{active=-1;draw()});
+ input.addEventListener('keydown',e=>{const options=[...list.querySelectorAll('.autocomplete-option')];if(e.key==='Escape'){close();return}if(e.key==='ArrowDown'&&list.classList.contains('open')){e.preventDefault();active=Math.min(active+1,options.length-1);options.forEach((o,i)=>o.setAttribute('aria-selected',String(i===active)));options[active]?.scrollIntoView({block:'nearest'});}else if(e.key==='ArrowUp'&&list.classList.contains('open')){e.preventDefault();active=Math.max(active-1,0);options.forEach((o,i)=>o.setAttribute('aria-selected',String(i===active)));options[active]?.scrollIntoView({block:'nearest'});}else if(e.key==='Enter'&&active>=0&&options[active]){e.preventDefault();choose(options[active].textContent)}});
+ input.addEventListener('blur',()=>setTimeout(()=>{if(!wrap.contains(document.activeElement))close()},120));
+ commanderPickers.push(draw);
+}
+document.querySelectorAll('[data-commander-autocomplete]').forEach(setupCommanderPicker);
+document.addEventListener('pointerdown',e=>{commanderPickers.forEach((_,i)=>{const input=document.querySelectorAll('[data-commander-autocomplete]')[i];if(input&&!input.parentElement.contains(e.target)){input.setAttribute('aria-expanded','false');input.parentElement.querySelector('.autocomplete-list')?.classList.remove('open')}})});
 function get(id){return $(id)?.value?.trim()||''}
 function collect(){const obj={is_tournament:getPill('is_tournament')||'Yes',seat:getPill('seat'),mulligan_size:getPill('mulligan_size'),outcome:getPill('outcome'),commander_played:get('commander_played'),pivotal_moment:get('pivotal_moment')};
 ['hand_type','seat_1_deck','seat_2_deck','seat_3_deck','seat_4_deck','who_won','draw_reason','draw_context','loss_reason','win_method'].forEach(k=>obj[k]=get(k));obj.ending_turn=get('ending_turn_optional');
@@ -167,9 +187,9 @@ return obj}
 function uuid(){return crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
 $('matchForm').addEventListener('submit',async e=>{e.preventDefault();sessionSave();const m=collect();if(!m.seat||!m.mulligan_size||!m.outcome||!m.commander_played||!m.pivotal_moment){alert('Complete all required fields: seat, mulligan, outcome, commander, and pivotal moment.');return}
 m.match_id=uuid();m.timestamp_iso=new Date().toISOString();m.schema_version=SCHEMA_VERSION;
-matches.unshift(m);const custom=load(COMMANDERS,[]);if(!custom.some(x=>x.toLowerCase()===m.commander_played.toLowerCase())){custom.push(m.commander_played);localStorage.setItem(COMMANDERS,JSON.stringify(custom));$('commanderList').innerHTML=[...$('commanderList').options].map(o=>`<option>${esc(o.value)}</option>`).join('')+`<option>${esc(m.commander_played)}</option>`}
-if(sheetUrl)queue.push({action:'append',payload:m,queued_at:new Date().toISOString()});save();renderRecent();e.target.reset();['seat','mulligan_size','outcome'].forEach(k=>setPill(k,''));renderOutcomeFields();renderDeckFields();$('optionalDetails').open=false;$('etaliDetails').open=false;$('rogthrasDetails').open=false;alert('Match saved locally.');if(sheetUrl)syncQueue();});
-$('clearForm').onclick=()=>{$('matchForm').reset();['seat','mulligan_size','outcome'].forEach(k=>setPill(k,''));renderOutcomeFields();renderDeckFields()};
+matches.unshift(m);const custom=load(COMMANDERS,[]);if(!custom.some(x=>x.toLowerCase()===m.commander_played.toLowerCase())){custom.push(m.commander_played);localStorage.setItem(COMMANDERS,JSON.stringify(custom))}
+if(sheetUrl)queue.push({action:'append',payload:m,queued_at:new Date().toISOString()});save();renderRecent();e.target.reset();['seat','mulligan_size','outcome'].forEach(k=>setPill(k,''));renderDeckFields();$('optionalDetails').open=false;$('etaliDetails').open=false;$('rogthrasDetails').open=false;alert('Match saved locally.');if(sheetUrl)syncQueue();});
+$('clearForm').onclick=()=>{$('matchForm').reset();['seat','mulligan_size','outcome'].forEach(k=>setPill(k,''));renderDeckFields()};
 function renderRecent(){$('matchCount').textContent=`${matches.length} logged`;if(!matches.length){$('recentList').innerHTML='<div class="empty">No matches logged yet. Your recent games will appear here.</div>';return}
 $('recentList').innerHTML=matches.slice(0,30).map(m=>`<div class="recent"><div><strong>${esc(m.commander_played)} <span class="tag ${String(m.outcome||'').toLowerCase()}">${esc(m.outcome)}</span></strong><div class="meta">${new Date(m.timestamp_iso).toLocaleString()} · Seat ${esc(m.seat)} · Mulligan ${esc(m.mulligan_size)} · ${esc(m.deck_version||'No version')}</div><div class="meta">${esc(m.pivotal_moment||'')}</div></div><button class="btn danger small" data-delete="${esc(m.match_id)}">Delete</button></div>`).join('');
 document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteMatch(b.dataset.delete))}
@@ -198,6 +218,6 @@ function activateTab(name){document.querySelectorAll('.tab').forEach(b=>b.classL
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
 $('useLocal').onclick=()=>{chartData=matches;$('analyticsSource').textContent='Source: local matches';renderCharts(chartData)};
 $('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{let rows;if(/\.csv$/i.test(file.name)){const text=await file.text();const parsed=Papa.parse(text,{header:true,skipEmptyLines:true,dynamicTyping:false});rows=parsed.data}else{const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})}chartData=rows;$('analyticsSource').textContent=`Source: ${file.name} · ${rows.length} rows` ;renderCharts(rows)}catch(err){alert('Could not read file: '+err.message)}e.target.value=''};
-renderRecent();renderOutcomeFields();renderDeckFields();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderRecent();renderDeckFields();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
