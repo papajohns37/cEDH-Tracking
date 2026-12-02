@@ -27,7 +27,7 @@ textarea{min-height:78px;resize:vertical}input:focus,select:focus,textarea:focus
 details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}summary{cursor:pointer;font-weight:800;color:var(--accent2);padding:4px 0}
 .session-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.recent{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.recent:first-child{border-top:0}.recent strong{display:block}.recent .meta{font-size:12px;color:var(--muted);margin-top:3px}
 .tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#25364c;color:#c9d8e8;font-size:11px;font-weight:800;margin-right:5px}.tag.win{color:#a5f0ce;background:#163e34}.tag.loss{color:#ffb3b8;background:#47252d}.tag.draw{color:#ffe0a4;background:#493a20}
-.notice{border:1px solid #4b674f;background:#152a28;border-radius:12px;padding:10px 12px;font-size:12px;color:#c9e8df}.warning{border-color:#705a31;background:#302718;color:#f8e0ae}
+.notice{border:1px solid #4b674f;background:#152a28;border-radius:12px;padding:10px 12px;font-size:12px;color:#c9e8df}.warning{border-color:#705a31;background:#302718;color:#f8e0ae}.field.priority{background:#1b302f;border:1px solid #477c70;border-radius:12px;padding:9px}.field.priority label{color:var(--accent2)}
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart-card{background:#0d1727;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}.chart-card h3{font-size:13px;margin:0 0 8px}.chart-card canvas{width:100%;max-height:250px}
 .empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
 hr{border:0;border-top:1px solid var(--line);margin:15px 0}.hidden{display:none!important}
@@ -64,27 +64,26 @@ footer{max-width:920px;margin:auto;padding:0 16px 24px;color:var(--muted);font-s
 <option>Etali, Primal Conqueror // Etali, Primal Sickness</option><option>Rograkh, Son of Rohgahh / Thrasios, Triton Hero</option><option>Kinnan, Bonder Prodigy</option><option>Blue Farm (Tymna the Weaver / Kraum, Ludevic's Opus)</option><option>Rograkh, Son of Rohgahh / Silas Renn, Seeker Adept</option><option>Najeela, the Blade-Blossom</option><option>Tivit, Seller of Secrets</option><option>Magda, Brazen Outlaw</option>
 </datalist><div class="tiny">Custom commander names are remembered on this device.</div></div>
 <div class="field"><label>Outcome *</label><div class="pills" data-pills="outcome"><button type="button" class="pill" data-value="Win">Win</button><button type="button" class="pill" data-value="Loss">Loss</button><button type="button" class="pill" data-value="Draw">Draw</button></div></div>
-<div class="field"><label>Ending turn</label><input id="ending_turn" inputmode="numeric" placeholder="e.g. 4 or IDK"></div>
+
 <div class="field full"><label>Pivotal moment *</label><textarea id="pivotal_moment" placeholder="What was the key decision, stack war, mis-sequence, or turning point?" required></textarea></div>
 </div>
 
-<div id="outcomeFields" class="grid" style="margin-top:14px"></div>
-<details id="opponentDetails"><summary>Pod & opponent context (optional)</summary><div class="grid" style="margin-top:12px">
+<details id="optionalDetails"><summary>All optional match details</summary><div class="grid" style="margin-top:12px">
+<div class="field"><label>Ending turn</label><input id="ending_turn_optional" inputmode="numeric" placeholder="Turn number / IDK"></div>
+<div class="field"><label>Hand type</label><select id="hand_type"><option value="">— Select —</option><option>Turbo</option><option>Strong Later Push</option><option>Value Engine</option><option>Desperation Keep</option><option>Interaction Heavy</option></select></div>
 <div class="field"><label>Seat 1 deck</label><input id="seat_1_deck" list="commanderList" placeholder="Seat 1 commander"></div>
 <div class="field"><label>Seat 2 deck</label><input id="seat_2_deck" list="commanderList" placeholder="Seat 2 commander"></div>
 <div class="field"><label>Seat 3 deck</label><input id="seat_3_deck" list="commanderList" placeholder="Seat 3 commander"></div>
 <div class="field"><label>Seat 4 deck</label><input id="seat_4_deck" list="commanderList" placeholder="Seat 4 commander"></div>
-<div class="field"><label>Hand type</label><select id="hand_type"><option value="">— Select —</option><option>Turbo</option><option>Strong Later Push</option><option>Value Engine</option><option>Desperation Keep</option><option>Interaction Heavy</option></select></div>
 <div class="field"><label>Who won?</label><select id="who_won"><option value="">— Select —</option><option>Seat 1</option><option>Seat 2</option><option>Seat 3</option><option>Seat 4</option><option>Draw</option><option>N/A</option></select></div>
-</div></details>
-<details id="moreDetails"><summary>More match context & optional diagnostics</summary><div class="grid" style="margin-top:12px">
-<div class="field"><label>Draw reason</label><select id="draw_reason"><option value="">— Select —</option><option>Timer Expired</option><option>Board Stalemate</option><option>Two Players in Winning Position</option><option>Forced</option><option>Intentional Draw</option><option>Other</option></select></div>
-<div class="field"><label>Draw context</label><select id="draw_context"><option value="">— Select —</option><option>Fumbled Winning Position</option><option>Clawed From Behind</option><option>Even Footing</option><option>Intentional/Forced</option></select></div>
-<div class="field"><label>Loss reason</label><select id="loss_reason"><option value="">— Select —</option><option>Mistake During Jam</option><option>Interacted at Wrong Time</option><option>Short Resources</option><option>Heavily Targeted</option><option>Bad Hand</option><option>Seat Order</option><option>Mana Screw</option><option>Opponent Mistake</option><option>Opponent Faster</option></select></div>
-<div class="field"><label>Win method</label><select id="win_method"><option value="">— Select —</option><option>First to Jam</option><option>Second to Jam</option><option>Third to Jam</option><option>Repeated Pushes</option><option>Overwhelming Resources</option><option>Ignored Until Late</option></select></div>
-</div></details>
-<div id="deckSpecific" class="hidden">
-<details open><summary id="deckSpecificTitle">Deck-specific diagnostics</summary><div id="deckSpecificFields" class="grid" style="margin-top:12px"></div></details>
+<div class="field" id="draw_reason_field"><label>Draw reason</label><select id="draw_reason"><option value="">— Select —</option><option>Timer Expired</option><option>Board Stalemate</option><option>Two Players in Winning Position</option><option>Forced</option><option>Intentional Draw</option><option>Other</option></select></div>
+<div class="field" id="draw_context_field"><label>Draw context</label><select id="draw_context"><option value="">— Select —</option><option>Fumbled Winning Position</option><option>Clawed From Behind</option><option>Even Footing</option><option>Intentional/Forced</option></select></div>
+<div class="field" id="loss_reason_field"><label>Loss reason</label><select id="loss_reason"><option value="">— Select —</option><option>Mistake During Jam</option><option>Interacted at Wrong Time</option><option>Short Resources</option><option>Heavily Targeted</option><option>Bad Hand</option><option>Seat Order</option><option>Mana Screw</option><option>Opponent Mistake</option><option>Opponent Faster</option></select></div>
+<div class="field" id="win_method_field"><label>Win method</label><select id="win_method"><option value="">— Select —</option><option>First to Jam</option><option>Second to Jam</option><option>Third to Jam</option><option>Repeated Pushes</option><option>Overwhelming Resources</option><option>Ignored Until Late</option></select></div>
+</div><p class="tiny">Outcome-relevant fields are highlighted here; every optional field appears only once.</p></details>
+<div id="deckSpecific" class="hidden" style="display:grid;gap:10px;margin-top:12px">
+<details id="etaliDetails"><summary>Etali deck diagnostics</summary><div id="etaliFields" class="grid" style="margin-top:12px"></div></details>
+<details id="rogthrasDetails"><summary>RogThras deck diagnostics</summary><div id="rogthrasFields" class="grid" style="margin-top:12px"></div></details>
 </div>
 <div class="actions" style="margin-top:18px"><button class="btn primary" type="submit">Save Match</button><button class="btn secondary" type="button" id="clearForm">Clear Form</button></div>
 <p class="tiny" style="margin:10px 0 0">Required fields marked *. Saves locally immediately; Google Sheets sync runs when configured and online.</p>
@@ -142,15 +141,26 @@ $('resetSession').onclick=()=>{session={is_tournament:'Yes',deck_version:'',even
 sessionApply();
 
 function field(key,label,opts,placeholder='— Select —'){return `<div class="field"><label>${esc(label)}</label><select id="${key}"><option value="">${placeholder}</option>${opts.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>`}
-function renderOutcomeFields(){const o=getPill('outcome');let s='';if(o==='Loss')s=field('loss_reason','Loss reason',['Mistake During Jam','Interacted at Wrong Time','Short Resources','Heavily Targeted','Bad Hand','Seat Order','Mana Screw','Opponent Mistake','Opponent Faster']);if(o==='Draw')s=field('draw_reason','Draw reason',['Timer Expired','Board Stalemate','Two Players in Winning Position','Forced','Intentional Draw','Other'])+field('draw_context','Draw context',['Fumbled Winning Position','Clawed From Behind','Even Footing','Intentional/Forced']);if(o==='Win')s=field('win_method','Win method',['First to Jam','Second to Jam','Third to Jam','Repeated Pushes','Overwhelming Resources','Ignored Until Late']);$('outcomeFields').innerHTML=s}
+function renderOutcomeFields(){
+const outcome=getPill('outcome');
+const priority={Win:['win_method_field'],Loss:['loss_reason_field'],Draw:['draw_reason_field','draw_context_field']}[outcome]||[];
+['draw_reason_field','draw_context_field','loss_reason_field','win_method_field'].forEach(id=>$(id)?.classList.toggle('priority',priority.includes(id)));
+if(priority.length)$('optionalDetails').open=true;
+}
 function isEtali(v){return /etali/i.test(v)}function isRog(v){return /rograkh|thrasios|rogthras/i.test(v)}
-function renderDeckFields(){const c=$('commander_played').value;let s='';if(isEtali(c)){s=field('etali_turn_cast','Etali turn cast',['1','2','3','4','5+','Never Cast'])+field('etali_first_cast_outcome','First Etali cast outcome',['Resolved - Uncontested','Resolved - Politicked','Resolved - Protected','Countered','Stifled','Never Cast'])+field('etali_cast_count','Etali cast count',['0','1','2','3+'])+field('etali_first_flip_quality','First flip quality',['Never Resolved','Useless','Board Progression','Clone','Win'])+`<div class="field"><label>T1 Jeska’s Will mana</label><input id="etali_t1_jeskas_will_mana" placeholder="Number / Did Not Cast"></div><div class="field"><label>T2 Jeska’s Will mana</label><input id="etali_t2_jeskas_will_mana" placeholder="Number / Did Not Cast"></div>`}
-else if(isRog(c)){s=`<div class="field"><label>RogThras Turn 3 mana</label><input id="rogthras_t3_mana" inputmode="numeric" placeholder="0–12+"></div>`}
-$('deckSpecific').classList.toggle('hidden',!s);$('deckSpecificFields').innerHTML=s;$('deckSpecificTitle').textContent=isEtali(c)?'Etali tactical diagnostics': 'RogThras tactical diagnostics'}
+function renderDeckFields(){
+const c=$('commander_played').value;
+const etali=isEtali(c), rog=isRog(c);
+$('deckSpecific').classList.toggle('hidden',!etali&&!rog);
+$('etaliDetails').classList.toggle('hidden',!etali);
+$('rogthrasDetails').classList.toggle('hidden',!rog);
+$('etaliFields').innerHTML=etali?field('etali_turn_cast','Etali turn cast',['1','2','3','4','5+','Never Cast'])+field('etali_first_cast_outcome','First Etali cast outcome',['Resolved - Uncontested','Resolved - Politicked','Resolved - Protected','Countered','Stifled','Never Cast'])+field('etali_cast_count','Etali cast count',['0','1','2','3+'])+field('etali_first_flip_quality','First flip quality',['Never Resolved','Useless','Board Progression','Clone','Win'])+`<div class="field"><label>T1 Jeska’s Will mana</label><input id="etali_t1_jeskas_will_mana" placeholder="Number / Did Not Cast"></div><div class="field"><label>T2 Jeska’s Will mana</label><input id="etali_t2_jeskas_will_mana" placeholder="Number / Did Not Cast"></div>`:'';
+$('rogthrasFields').innerHTML=rog?`<div class="field"><label>RogThras Turn 3 mana</label><input id="rogthras_t3_mana" inputmode="numeric" placeholder="0–12+"></div>`:'';
+}
 $('commander_played').addEventListener('input',renderDeckFields);
 function get(id){return $(id)?.value?.trim()||''}
 function collect(){const obj={is_tournament:getPill('is_tournament')||'Yes',seat:getPill('seat'),mulligan_size:getPill('mulligan_size'),outcome:getPill('outcome'),commander_played:get('commander_played'),pivotal_moment:get('pivotal_moment')};
-['ending_turn','hand_type','seat_1_deck','seat_2_deck','seat_3_deck','seat_4_deck','who_won','draw_reason','draw_context','loss_reason','win_method'].forEach(k=>obj[k]=get(k));
+['hand_type','seat_1_deck','seat_2_deck','seat_3_deck','seat_4_deck','who_won','draw_reason','draw_context','loss_reason','win_method'].forEach(k=>obj[k]=get(k));obj.ending_turn=get('ending_turn_optional');
 obj.deck_version=get('session_deck_version');obj.event_setting=get('session_event_setting');obj.round_type=get('session_round_type');
 ['etali_turn_cast','etali_first_cast_outcome','etali_cast_count','etali_first_flip_quality','etali_t1_jeskas_will_mana','etali_t2_jeskas_will_mana','rogthras_t3_mana'].forEach(k=>obj[k]=get(k));
 return obj}
@@ -158,7 +168,7 @@ function uuid(){return crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx
 $('matchForm').addEventListener('submit',async e=>{e.preventDefault();sessionSave();const m=collect();if(!m.seat||!m.mulligan_size||!m.outcome||!m.commander_played||!m.pivotal_moment){alert('Complete all required fields: seat, mulligan, outcome, commander, and pivotal moment.');return}
 m.match_id=uuid();m.timestamp_iso=new Date().toISOString();m.schema_version=SCHEMA_VERSION;
 matches.unshift(m);const custom=load(COMMANDERS,[]);if(!custom.some(x=>x.toLowerCase()===m.commander_played.toLowerCase())){custom.push(m.commander_played);localStorage.setItem(COMMANDERS,JSON.stringify(custom));$('commanderList').innerHTML=[...$('commanderList').options].map(o=>`<option>${esc(o.value)}</option>`).join('')+`<option>${esc(m.commander_played)}</option>`}
-if(sheetUrl)queue.push({action:'append',payload:m,queued_at:new Date().toISOString()});save();renderRecent();e.target.reset();['seat','mulligan_size','outcome'].forEach(k=>setPill(k,''));renderOutcomeFields();renderDeckFields();$('opponentDetails').open=false;$('moreDetails').open=false;alert('Match saved locally.');if(sheetUrl)syncQueue();});
+if(sheetUrl)queue.push({action:'append',payload:m,queued_at:new Date().toISOString()});save();renderRecent();e.target.reset();['seat','mulligan_size','outcome'].forEach(k=>setPill(k,''));renderOutcomeFields();renderDeckFields();$('optionalDetails').open=false;$('etaliDetails').open=false;$('rogthrasDetails').open=false;alert('Match saved locally.');if(sheetUrl)syncQueue();});
 $('clearForm').onclick=()=>{$('matchForm').reset();['seat','mulligan_size','outcome'].forEach(k=>setPill(k,''));renderOutcomeFields();renderDeckFields()};
 function renderRecent(){$('matchCount').textContent=`${matches.length} logged`;if(!matches.length){$('recentList').innerHTML='<div class="empty">No matches logged yet. Your recent games will appear here.</div>';return}
 $('recentList').innerHTML=matches.slice(0,30).map(m=>`<div class="recent"><div><strong>${esc(m.commander_played)} <span class="tag ${String(m.outcome||'').toLowerCase()}">${esc(m.outcome)}</span></strong><div class="meta">${new Date(m.timestamp_iso).toLocaleString()} · Seat ${esc(m.seat)} · Mulligan ${esc(m.mulligan_size)} · ${esc(m.deck_version||'No version')}</div><div class="meta">${esc(m.pivotal_moment||'')}</div></div><button class="btn danger small" data-delete="${esc(m.match_id)}">Delete</button></div>`).join('');
