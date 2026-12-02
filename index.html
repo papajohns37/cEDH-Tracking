@@ -352,9 +352,72 @@ function refreshDeckFilter(){const select=$('analyticsDeckFilter'),current=selec
 function applyAnalyticsFilters(){const deck=$('analyticsDeckFilter').value,cutoff=cutoffFor($('analyticsPeriodFilter').value);filteredChartData=chartData.filter(r=>{if(deck!=='all'&&String(r.commander_played||'').trim()!==deck)return false;if(cutoff){const d=matchDate(r);if(!d||d<cutoff)return false}return true});renderCharts(filteredChartData)}
 function renderSummary(rows){const wins=rows.filter(r=>outcomeOf(r)==='win').length,draws=rows.filter(r=>outcomeOf(r)==='draw').length,losses=rows.filter(r=>outcomeOf(r)==='loss').length,points=rows.reduce((sum,r)=>sum+pointsFor(r),0),avg=rows.length?points/rows.length:0,rate=rows.length?wins/rows.length*100:0;const cards=[['Total points',points,'5 win · 1 draw · 0 loss'],['Average points / match',avg.toFixed(2),'Points earned per logged match'],['Matches analyzed',rows.length,`${wins} wins · ${draws} draws · ${losses} losses`],['Win rate',`${rate.toFixed(1)}%`,`${wins} wins out of ${rows.length} matches`]];$('analyticsSummary').innerHTML=cards.map(([label,value,note])=>`<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-note">${note}</div></div>`).join('')}
 function countBy(rows,key){const map={};rows.forEach(r=>{const v=r[key]||'Not recorded';map[v]=(map[v]||0)+1});return map}
-function makeChart(title,type,labels,datasets){const div=document.createElement('div');div.className='chart-card';const h=document.createElement('h3');h.textContent=title;const c=document.createElement('canvas');div.append(h,c);$('chartGrid').append(div);const chart=new Chart(c,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:'#cbd7e6',boxWidth:10,font:{size:10}}}},scales:type==='doughnut'?{}:{x:{ticks:{color:'#aab9ca'},grid:{color:'#26354a'}},y:{beginAtZero:true,ticks:{color:'#aab9ca',precision:0},grid:{color:'#26354a'}}}}});charts.push(chart)}
+function makeChart(title,type,labels,datasets,yPrecision=0){const div=document.createElement('div');div.className='chart-card';const h=document.createElement('h3');h.textContent=title;const c=document.createElement('canvas');div.append(h,c);$('chartGrid').append(div);const chart=new Chart(c,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:'#cbd7e6',boxWidth:10,font:{size:10}}}},scales:type==='doughnut'?{}:{x:{ticks:{color:'#aab9ca'},grid:{color:'#26354a'}},y:{beginAtZero:true,ticks:{color:'#aab9ca',precision:yPrecision},grid:{color:'#26354a'}}}}});charts.push(chart)}
 function bars(title,key,rows){const m=countBy(rows,key);makeChart(title,'bar',Object.keys(m),[{label:'Matches',data:Object.values(m)}])}
-function seatChart(rows){const labels=['1','2','3','4'],wins=labels.map(s=>rows.filter(r=>String(r.seat)===s&&outcomeOf(r)==='win').length),losses=labels.map(s=>rows.filter(r=>String(r.seat)===s&&outcomeOf(r)==='loss').length),draws=labels.map(s=>rows.filter(r=>String(r.seat)===s&&outcomeOf(r)==='draw').length),points=labels.map(s=>rows.filter(r=>String(r.seat)===s).reduce((sum,r)=>sum+pointsFor(r),0));makeChart('Points earned by seat','bar',labels,[{label:'Points',data:points}]);makeChart('Win / Loss / Draw by seat','bar',labels,[{label:'Wins',data:wins},{label:'Losses',data:losses},{label:'Draws',data:draws}]);const rate=labels.map((s,i)=>{const n=wins[i]+losses[i]+draws[i];return n?+(wins[i]/n*100).toFixed(1):0});makeChart('Win rate by seat (%)','bar',labels,[{label:'Win rate %',data:rate}])}
+
+function seatChart(rows){
+  const labels=['1','2','3','4'];
+
+  // Only count completed games with a valid outcome.
+  const games=labels.map(s=>
+    rows.filter(r=>
+      String(r.seat)===s &&
+      ['win','loss','draw'].includes(outcomeOf(r))
+    )
+  );
+
+  const wins=games.map(g=>
+    g.filter(r=>outcomeOf(r)==='win').length
+  );
+
+  const losses=games.map(g=>
+    g.filter(r=>outcomeOf(r)==='loss').length
+  );
+
+  const draws=games.map(g=>
+    g.filter(r=>outcomeOf(r)==='draw').length
+  );
+
+  // Average points earned per game at each seat.
+  const pointsPerGame=games.map(g=>
+    g.length
+      ? +(g.reduce((sum,r)=>sum+pointsFor(r),0)/g.length).toFixed(2)
+      : 0
+  );
+
+  makeChart(
+    'Points per game by seat',
+    'bar',
+    labels,
+    [{label:'Points / game',data:pointsPerGame}],
+    2
+  );
+
+  makeChart(
+    'Win / Loss / Draw by seat',
+    'bar',
+    labels,
+    [
+      {label:'Wins',data:wins},
+      {label:'Losses',data:losses},
+      {label:'Draws',data:draws}
+    ]
+  );
+
+  const rate=labels.map((s,i)=>
+    games[i].length
+      ? +(wins[i]/games[i].length*100).toFixed(1)
+      : 0
+  );
+
+  makeChart(
+    'Win rate by seat (%)',
+    'bar',
+    labels,
+    [{label:'Win rate %',data:rate}]
+  );
+}
+
 function rateChart(title,key,rows){const groups={};rows.forEach(r=>{const k=r[key]||'Not recorded';groups[k]??={w:0,n:0};groups[k].n++;if(outcomeOf(r)==='win')groups[k].w++});makeChart(title,'bar',Object.keys(groups),[{label:'Win rate %',data:Object.values(groups).map(x=>+(x.w/x.n*100).toFixed(1))}])}
 function renderCharts(rows){charts.forEach(c=>c.destroy());charts=[];$('chartGrid').innerHTML='';renderSummary(rows);if(!rows.length){$('chartGrid').innerHTML='<div class="empty">No matches for these filters. Try another decklist or time period.</div>';return}const wins=rows.filter(r=>outcomeOf(r)==='win').length,losses=rows.filter(r=>outcomeOf(r)==='loss').length,draws=rows.filter(r=>outcomeOf(r)==='draw').length;makeChart('Overall outcomes','doughnut',['Win','Draw','Loss'],[{data:[wins,draws,losses]}]);seatChart(rows);rateChart('Win rate by mulligan size','mulligan_size',rows);rateChart('Win rate by hand type','hand_type',rows);bars('Loss reason breakdown','loss_reason',rows.filter(r=>outcomeOf(r)==='loss'));bars('Draw reason breakdown','draw_reason',rows.filter(r=>outcomeOf(r)==='draw'));bars('Draw context breakdown','draw_context',rows.filter(r=>outcomeOf(r)==='draw'));const et=rows.filter(r=>/etali/i.test(r.commander_played||''));if(et.length){bars('Etali first cast outcome','etali_first_cast_outcome',et);bars('Etali first flip quality','etali_first_flip_quality',et)}const rg=rows.filter(r=>/rograkh|thrasios|rogthras/i.test(r.commander_played||''));if(rg.length)bars('RogThras Turn 3 mana', 'rogthras_t3_mana',rg)}
 function activateTab(name){
