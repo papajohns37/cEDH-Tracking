@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Fast, local-first cEDH match logger and performance diagnostics.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>cEDH Match Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--line:#293950;--muted:#9aabc0;--text:#f2f6fc;--accent:#79d5c3;--accent2:#b7f0e4;--danger:#ff7e85;--warn:#ffd27a;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101a2b 0,#0b1220 320px);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#101827ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 16px}
+.top{max-width:920px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;letter-spacing:.2px;font-size:17px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.status{font-size:11px;color:var(--accent);border:1px solid #32675f;padding:5px 9px;border-radius:999px;white-space:nowrap}
+main{max-width:920px;margin:auto;padding:16px 14px 28px}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;scrollbar-width:none}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:10px 16px;font-weight:700;white-space:nowrap}.tab.active{background:var(--accent);border-color:var(--accent);color:#09211e}
+.view{display:none}.view.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 8px 30px #0002}
+h1{font-size:22px;margin:4px 0 4px}h2{font-size:16px;margin:0 0 12px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.field.full{grid-column:1/-1}label,.legend{display:block;color:#c8d5e5;font-size:12px;font-weight:750;margin:0 0 6px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);background:#0d1727;color:var(--text);border-radius:12px;padding:10px 12px;outline:none}
+textarea{min-height:78px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #79d5c322}
+.pills{display:flex;flex-wrap:wrap;gap:7px}.pill{border:1px solid var(--line);background:#0d1727;color:#c5d2e1;border-radius:999px;min-height:43px;padding:9px 14px;font-weight:750}.pill.selected{background:#21483f;border-color:var(--accent);color:var(--accent2)}
+.btn{border:0;border-radius:13px;padding:12px 16px;min-height:46px;font-weight:800;background:var(--accent);color:#09211e}.btn.secondary{background:#223149;color:var(--text);border:1px solid var(--line)}.btn.danger{background:#49232c;color:#ffd9dc;border:1px solid #88424b}.btn.small{min-height:34px;padding:7px 10px;font-size:12px;border-radius:10px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.actions .btn.primary{flex:1}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}summary{cursor:pointer;font-weight:800;color:var(--accent2);padding:4px 0}
+.session-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.recent{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.recent:first-child{border-top:0}.recent strong{display:block}.recent .meta{font-size:12px;color:var(--muted);margin-top:3px}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#25364c;color:#c9d8e8;font-size:11px;font-weight:800;margin-right:5px}.tag.win{color:#a5f0ce;background:#163e34}.tag.loss{color:#ffb3b8;background:#47252d}.tag.draw{color:#ffe0a4;background:#493a20}
+.notice{border:1px solid #4b674f;background:#152a28;border-radius:12px;padding:10px 12px;font-size:12px;color:#c9e8df}.warning{border-color:#705a31;background:#302718;color:#f8e0ae}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart-card{background:#0d1727;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}.chart-card h3{font-size:13px;margin:0 0 8px}.chart-card canvas{width:100%;max-height:250px}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}.hidden{display:none!important}
+footer{max-width:920px;margin:auto;padding:0 16px 24px;color:var(--muted);font-size:11px}
+@media(max-width:560px){main{padding:13px 11px}.grid,.session-grid{grid-template-columns:1fr 1fr}.chart-grid{grid-template-columns:1fr}.card{padding:14px}.pill{padding:9px 12px}.brand{font-size:15px}}
+@media(min-width:700px){main{padding-top:22px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">♜ cEDH MATCH TRACKER<small>Fast logging · Pilot diagnostics · Deck analytics</small></div><div id="syncBadge" class="status">LOCAL MODE</div></div></header>
+<main>
+<nav class="tabs" aria-label="Main navigation">
+<button class="tab active" data-tab="logger">＋ Log Match</button><button class="tab" data-tab="analytics">◒ Analytics</button><button class="tab" data-tab="data">☷ Data & Sync</button>
+</nav>
+
+<section id="logger" class="view active">
+<div class="card">
+<h1>Log a match</h1><p class="sub">Capture the decision that mattered. Session defaults stay in place between rounds.</p>
+<div class="session-grid">
+<div class="field"><label>Tournament round?</label><div class="pills" data-pills="is_tournament"><button class="pill selected" data-value="Yes">Yes</button><button class="pill" data-value="No">No</button></div></div>
+<div class="field"><label>Deck version</label><input id="session_deck_version" placeholder="e.g. v1.4"></div>
+<div class="field"><label>Event / venue</label><input id="session_event_setting" placeholder="e.g. Weekly at local store"></div>
+<div class="field"><label>Round type</label><select id="session_round_type"><option value="">— Select —</option><option>Swiss</option><option>Top Cut</option></select></div>
+</div>
+<div class="actions" style="margin-top:12px"><button class="btn secondary small" id="resetSession">Reset Session Defaults</button><span class="tiny" id="sessionSaved">Session defaults saved on this device</span></div>
+</div>
+
+<form id="matchForm" class="card">
+<h2>Match details</h2>
+<div class="grid">
+<div class="field"><label>My seat *</label><div class="pills" data-pills="seat"><button type="button" class="pill" data-value="1">Seat 1</button><button type="button" class="pill" data-value="2">Seat 2</button><button type="button" class="pill" data-value="3">Seat 3</button><button type="button" class="pill" data-value="4">Seat 4</button></div></div>
+<div class="field"><label>Opening hand kept *</label><div class="pills" data-pills="mulligan_size"><button type="button" class="pill" data-value="7">7</button><button type="button" class="pill" data-value="6">6</button><button type="button" class="pill" data-value="5">5</button><button type="button" class="pill" data-value="4">4</button><button type="button" class="pill" data-value="<=3">≤3</button></div></div>
+<div class="field full"><label>Commander played *</label><input id="commander_played" list="commanderList" placeholder="Search or type a commander…" autocomplete="off" required><datalist id="commanderList">
+<option>Etali, Primal Conqueror // Etali, Primal Sickness</option><option>Rograkh, Son of Rohgahh / Thrasios, Triton Hero</option><option>Kinnan, Bonder Prodigy</option><option>Blue Farm (Tymna the Weaver / Kraum, Ludevic's Opus)</option><option>Rograkh, Son of Rohgahh / Silas Renn, Seeker Adept</option><option>Najeela, the Blade-Blossom</option><option>Tivit, Seller of Secrets</option><option>Magda, Brazen Outlaw</option>
+</datalist><div class="tiny">Custom commander names are remembered on this device.</div></div>
+<div class="field"><label>Outcome *</label><div class="pills" data-pills="outcome"><button type="button" class="pill" data-value="Win">Win</button><button type="button" class="pill" data-value="Loss">Loss</button><button type="button" class="pill" data-value="Draw">Draw</button></div></div>
+<div class="field"><label>Ending turn</label><input id="ending_turn" inputmode="numeric" placeholder="e.g. 4 or IDK"></div>
+<div class="field full"><label>Pivotal moment *</label><textarea id="pivotal_moment" placeholder="What was the key decision, stack war, mis-sequence, or turning point?" required></textarea></div>
+</div>
+
+<div id="outcomeFields" class="grid" style="margin-top:14px"></div>
+<details id="opponentDetails"><summary>Pod & opponent context (optional)</summary><div class="grid" style="margin-top:12px">
+<div class="field"><label>Seat 1 deck</label><input id="seat_1_deck" list="commanderList" placeholder="Seat 1 commander"></div>
+<div class="field"><label>Seat 2 deck</label><input id="seat_2_deck" list="commanderList" placeholder="Seat 2 commander"></div>
+<div class="field"><label>Seat 3 deck</label><input id="seat_3_deck" list="commanderList" placeholder="Seat 3 commander"></div>
+<div class="field"><label>Seat 4 deck</label><input id="seat_4_deck" list="commanderList" placeholder="Seat 4 commander"></div>
+<div class="field"><label>Hand type</label><select id="hand_type"><option value="">— Select —</option><option>Turbo</option><option>Strong Later Push</option><option>Value Engine</option><option>Desperation Keep</option><option>Interaction Heavy</option></select></div>
+<div class="field"><label>Who won?</label><select id="who_won"><option value="">— Select —</option><option>Seat 1</option><option>Seat 2</option><option>Seat 3</option><option>Seat 4</option><option>Draw</option><option>N/A</option></select></div>
+</div></details>
+<details id="moreDetails"><summary>More match context & optional diagnostics</summary><div class="grid" style="margin-top:12px">
+<div class="field"><label>Draw reason</label><select id="draw_reason"><option value="">— Select —</option><option>Timer Expired</option><option>Board Stalemate</option><option>Two Players in Winning Position</option><option>Forced</option><option>Intentional Draw</option><option>Other</option></select></div>
+<div class="field"><label>Draw context</label><select id="draw_context"><option value="">— Select —</option><option>Fumbled Winning Position</option><option>Clawed From Behind</option><option>Even Footing</option><option>Intentional/Forced</option></select></div>
+<div class="field"><label>Loss reason</label><select id="loss_reason"><option value="">— Select —</option><option>Mistake During Jam</option><option>Interacted at Wrong Time</option><option>Short Resources</option><option>Heavily Targeted</option><option>Bad Hand</option><option>Seat Order</option><option>Mana Screw</option><option>Opponent Mistake</option><option>Opponent Faster</option></select></div>
+<div class="field"><label>Win method</label><select id="win_method"><option value="">— Select —</option><option>First to Jam</option><option>Second to Jam</option><option>Third to Jam</option><option>Repeated Pushes</option><option>Overwhelming Resources</option><option>Ignored Until Late</option></select></div>
+</div></details>
+<div id="deckSpecific" class="hidden">
+<details open><summary id="deckSpecificTitle">Deck-specific diagnostics</summary><div id="deckSpecificFields" class="grid" style="margin-top:12px"></div></details>
+</div>
+<div class="actions" style="margin-top:18px"><button class="btn primary" type="submit">Save Match</button><button class="btn secondary" type="button" id="clearForm">Clear Form</button></div>
+<p class="tiny" style="margin:10px 0 0">Required fields marked *. Saves locally immediately; Google Sheets sync runs when configured and online.</p>
+</form>
+
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Recent matches</h2><span class="tiny" id="matchCount">0 logged</span></div><div id="recentList" style="margin-top:8px"></div></div>
+</section>
+
+<section id="analytics" class="view">
+<div class="card"><h1>Performance diagnostics</h1><p class="sub">Charts use local matches by default. Import a CSV or Excel workbook to analyze spreadsheet data instead.</p>
+<div class="actions"><button class="btn secondary" id="useLocal">Use local matches</button><label class="btn secondary" for="importFile" style="display:inline-flex;align-items:center">Import CSV / XLSX</label><input class="hidden" id="importFile" type="file" accept=".csv,.xlsx,.xls"></div><p class="tiny" id="analyticsSource">Source: local matches</p></div>
+<div id="chartGrid" class="chart-grid"></div>
+</section>
+
+<section id="data" class="view">
+<div class="card"><h1>Data & Google Sheets</h1><p class="sub">Connect a deployed Apps Script Web App URL. Local logging works without a connection.</p>
+<div class="field"><label>Apps Script Web App URL</label><input id="sheetUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+<div class="actions" style="margin-top:10px"><button class="btn" id="saveUrl">Save connection</button><button class="btn secondary" id="syncNow">Retry pending sync</button></div>
+<p id="syncInfo" class="tiny">No endpoint configured.</p><div class="notice warning" style="margin-top:12px">Browser cross-origin restrictions can prevent reading Apps Script's response. The app submits using a no-cors request and keeps a retry queue for requests not dispatched; verify rows in the sheet during setup. A dispatched request is not proof that the server accepted it.</div>
+</div>
+<div class="card"><h2>Export match data</h2><p class="sub">CSV headers are generated from FIELD_DEFINITIONS plus any fields encountered in stored/imported records.</p><div class="actions"><button class="btn" id="exportAll">Download all CSV</button><button class="btn secondary" id="exportFiltered">Export current chart data</button></div></div>
+<div class="card"><h2>Schema & deletion safety</h2><p class="sub">Each record has a UUID match_id, timestamp_iso, and schema_version. Optional fields can be added without reordering existing columns.</p>
+<ul class="tiny"><li>Keep the raw <b>Match_Log</b> tab as append/delete-only source data.</li><li>Put formulas, pivots, and charts on separate tabs; use formulas that reference Match_Log columns or whole-column ranges.</li><li>To delete manually, delete the entire match row inside Match_Log. Do not delete headers or summary-tab formulas.</li><li>App deletion removes the local record and sends a delete action by match_id if a URL is configured.</li></ul>
+<div id="pendingList" class="tiny"></div></div>
+</section>
+</main>
+<footer>Local-first cEDH tracker · Data stays in this browser unless you configure Google Sheets sync or export it. Back up important logs regularly.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+'use strict';
+const SCHEMA_VERSION='1.0.0';
+const FIELD_DEFINITIONS=[
+{key:'is_tournament',label:'Tournament?',required:true},{key:'seat',label:'Seat',required:true},{key:'mulligan_size',label:'Mulligan size',required:true},{key:'outcome',label:'Outcome',required:true},{key:'commander_played',label:'Commander played',required:true},{key:'pivotal_moment',label:'Pivotal moment',required:true},
+{key:'ending_turn',label:'Ending turn'},{key:'deck_version',label:'Deck version'},{key:'hand_type',label:'Hand type'},{key:'seat_1_deck',label:'Seat 1 deck'},{key:'seat_2_deck',label:'Seat 2 deck'},{key:'seat_3_deck',label:'Seat 3 deck'},{key:'seat_4_deck',label:'Seat 4 deck'},{key:'who_won',label:'Who won?'},{key:'draw_reason',label:'Draw reason'},{key:'draw_context',label:'Draw context'},{key:'loss_reason',label:'Loss reason'},{key:'event_setting',label:'Event setting'},{key:'round_type',label:'Round type'},{key:'win_method',label:'Win method'},
+{key:'etali_turn_cast',label:'Etali turn cast'},{key:'etali_first_cast_outcome',label:'Etali first cast outcome'},{key:'etali_cast_count',label:'Etali cast count'},{key:'etali_first_flip_quality',label:'Etali first flip quality'},{key:'etali_t1_jeskas_will_mana',label:'Etali T1 Jeska’s Will mana'},{key:'etali_t2_jeskas_will_mana',label:'Etali T2 Jeska’s Will mana'},{key:'rogthras_t3_mana',label:'RogThras T3 mana'},
+{key:'match_id',label:'Match ID',system:true},{key:'timestamp_iso',label:'Timestamp',system:true},{key:'schema_version',label:'Schema version',system:true}
+];
+const KEY='cedh_matches_v1',QUEUE='cedh_sync_queue_v1',SESSION='cedh_session_v1',COMMANDERS='cedh_commanders_v1',URLKEY='cedh_sheet_url_v1';
+const $=id=>document.getElementById(id);
+let matches=load(KEY,[]),queue=load(QUEUE,[]),session=load(SESSION,{is_tournament:'Yes',deck_version:'',event_setting:'',round_type:''}),sheetUrl=localStorage.getItem(URLKEY)||'',chartData=matches,charts=[];
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function save(){localStorage.setItem(KEY,JSON.stringify(matches));localStorage.setItem(QUEUE,JSON.stringify(queue))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setPill(name,value){document.querySelectorAll(`[data-pills="${name}"] .pill`).forEach(b=>b.classList.toggle('selected',b.dataset.value===value))}
+function getPill(name){return document.querySelector(`[data-pills="${name}"] .pill.selected`)?.dataset.value||''}
+document.querySelectorAll('[data-pills] .pill').forEach(b=>b.addEventListener('click',()=>{const wrap=b.closest('[data-pills]');wrap.querySelectorAll('.pill').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');if(wrap.dataset.pills==='outcome')renderOutcomeFields()}));
+function sessionApply(){setPill('is_tournament',session.is_tournament||'Yes');$('session_deck_version').value=session.deck_version||'';$('session_event_setting').value=session.event_setting||'';$('session_round_type').value=session.round_type||''}
+['session_deck_version','session_event_setting','session_round_type'].forEach(id=>$(id).addEventListener('input',sessionSave));
+document.querySelector('[data-pills="is_tournament"]').addEventListener('click',()=>setTimeout(sessionSave,0));
+function sessionSave(){session={is_tournament:getPill('is_tournament')||'Yes',deck_version:$('session_deck_version').value,event_setting:$('session_event_setting').value,round_type:$('session_round_type').value};localStorage.setItem(SESSION,JSON.stringify(session))}
+$('resetSession').onclick=()=>{session={is_tournament:'Yes',deck_version:'',event_setting:'',round_type:''};localStorage.setItem(SESSION,JSON.stringify(session));sessionApply()};
+sessionApply();
+
+function field(key,label,opts,placeholder='— Select —'){return `<div class="field"><label>${esc(label)}</label><select id="${key}"><option value="">${placeholder}</option>${opts.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>`}
+function renderOutcomeFields(){const o=getPill('outcome');let s='';if(o==='Loss')s=field('loss_reason','Loss reason',['Mistake During Jam','Interacted at Wrong Time','Short Resources','Heavily Targeted','Bad Hand','Seat Order','Mana Screw','Opponent Mistake','Opponent Faster']);if(o==='Draw')s=field('draw_reason','Draw reason',['Timer Expired','Board Stalemate','Two Players in Winning Position','Forced','Intentional Draw','Other'])+field('draw_context','Draw context',['Fumbled Winning Position','Clawed From Behind','Even Footing','Intentional/Forced']);if(o==='Win')s=field('win_method','Win method',['First to Jam','Second to Jam','Third to Jam','Repeated Pushes','Overwhelming Resources','Ignored Until Late']);$('outcomeFields').innerHTML=s}
+function isEtali(v){return /etali/i.test(v)}function isRog(v){return /rograkh|thrasios|rogthras/i.test(v)}
+function renderDeckFields(){const c=$('commander_played').value;let s='';if(isEtali(c)){s=field('etali_turn_cast','Etali turn cast',['1','2','3','4','5+','Never Cast'])+field('etali_first_cast_outcome','First Etali cast outcome',['Resolved - Uncontested','Resolved - Politicked','Resolved - Protected','Countered','Stifled','Never Cast'])+field('etali_cast_count','Etali cast count',['0','1','2','3+'])+field('etali_first_flip_quality','First flip quality',['Never Resolved','Useless','Board Progression','Clone','Win'])+`<div class="field"><label>T1 Jeska’s Will mana</label><input id="etali_t1_jeskas_will_mana" placeholder="Number / Did Not Cast"></div><div class="field"><label>T2 Jeska’s Will mana</label><input id="etali_t2_jeskas_will_mana" placeholder="Number / Did Not Cast"></div>`}
+else if(isRog(c)){s=`<div class="field"><label>RogThras Turn 3 mana</label><input id="rogthras_t3_mana" inputmode="numeric" placeholder="0–12+"></div>`}
+$('deckSpecific').classList.toggle('hidden',!s);$('deckSpecificFields').innerHTML=s;$('deckSpecificTitle').textContent=isEtali(c)?'Etali tactical diagnostics': 'RogThras tactical diagnostics'}
+$('commander_played').addEventListener('input',renderDeckFields);
+function get(id){return $(id)?.value?.trim()||''}
+function collect(){const obj={is_tournament:getPill('is_tournament')||'Yes',seat:getPill('seat'),mulligan_size:getPill('mulligan_size'),outcome:getPill('outcome'),commander_played:get('commander_played'),pivotal_moment:get('pivotal_moment')};
+['ending_turn','hand_type','seat_1_deck','seat_2_deck','seat_3_deck','seat_4_deck','who_won','draw_reason','draw_context','loss_reason','win_method'].forEach(k=>obj[k]=get(k));
+obj.deck_version=get('session_deck_version');obj.event_setting=get('session_event_setting');obj.round_type=get('session_round_type');
+['etali_turn_cast','etali_first_cast_outcome','etali_cast_count','etali_first_flip_quality','etali_t1_jeskas_will_mana','etali_t2_jeskas_will_mana','rogthras_t3_mana'].forEach(k=>obj[k]=get(k));
+return obj}
+function uuid(){return crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
+$('matchForm').addEventListener('submit',async e=>{e.preventDefault();sessionSave();const m=collect();if(!m.seat||!m.mulligan_size||!m.outcome||!m.commander_played||!m.pivotal_moment){alert('Complete all required fields: seat, mulligan, outcome, commander, and pivotal moment.');return}
+m.match_id=uuid();m.timestamp_iso=new Date().toISOString();m.schema_version=SCHEMA_VERSION;
+matches.unshift(m);const custom=load(COMMANDERS,[]);if(!custom.some(x=>x.toLowerCase()===m.commander_played.toLowerCase())){custom.push(m.commander_played);localStorage.setItem(COMMANDERS,JSON.stringify(custom));$('commanderList').innerHTML=[...$('commanderList').options].map(o=>`<option>${esc(o.value)}</option>`).join('')+`<option>${esc(m.commander_played)}</option>`}
+if(sheetUrl)queue.push({action:'append',payload:m,queued_at:new Date().toISOString()});save();renderRecent();e.target.reset();['seat','mulligan_size','outcome'].forEach(k=>setPill(k,''));renderOutcomeFields();renderDeckFields();$('opponentDetails').open=false;$('moreDetails').open=false;alert('Match saved locally.');if(sheetUrl)syncQueue();});
+$('clearForm').onclick=()=>{$('matchForm').reset();['seat','mulligan_size','outcome'].forEach(k=>setPill(k,''));renderOutcomeFields();renderDeckFields()};
+function renderRecent(){$('matchCount').textContent=`${matches.length} logged`;if(!matches.length){$('recentList').innerHTML='<div class="empty">No matches logged yet. Your recent games will appear here.</div>';return}
+$('recentList').innerHTML=matches.slice(0,30).map(m=>`<div class="recent"><div><strong>${esc(m.commander_played)} <span class="tag ${String(m.outcome||'').toLowerCase()}">${esc(m.outcome)}</span></strong><div class="meta">${new Date(m.timestamp_iso).toLocaleString()} · Seat ${esc(m.seat)} · Mulligan ${esc(m.mulligan_size)} · ${esc(m.deck_version||'No version')}</div><div class="meta">${esc(m.pivotal_moment||'')}</div></div><button class="btn danger small" data-delete="${esc(m.match_id)}">Delete</button></div>`).join('');
+document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteMatch(b.dataset.delete))}
+async function deleteMatch(id){if(!confirm('Delete this match locally and request deletion from Google Sheets?'))return;matches=matches.filter(m=>m.match_id!==id);queue=queue.filter(q=>q.payload?.match_id!==id);if(sheetUrl)queue.push({action:'delete',match_id:id,queued_at:new Date().toISOString()});save();renderRecent();if(sheetUrl)syncQueue()}
+function updateSyncUI(){$('sheetUrl').value=sheetUrl;$('syncBadge').textContent=sheetUrl?'SHEETS CONFIGURED':'LOCAL MODE';$('syncInfo').textContent=sheetUrl?`${queue.length} pending request(s). Last dispatch status is best-effort due to browser CORS.`:'No endpoint configured. Matches are stored on this device.';$('pendingList').textContent=`Pending sync actions: ${queue.length}`}
+async function syncQueue(){if(!sheetUrl||!navigator.onLine||!queue.length){updateSyncUI();return}const pending=[...queue];for(const item of pending){try{await fetch(sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)});queue=queue.filter(q=>q!==item)}catch(err){break}}save();updateSyncUI()}
+$('saveUrl').onclick=()=>{sheetUrl=$('sheetUrl').value.trim();localStorage.setItem(URLKEY,sheetUrl);updateSyncUI();syncQueue()};
+$('syncNow').onclick=syncQueue;window.addEventListener('online',syncQueue);updateSyncUI();
+
+function csvCell(v){let s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function headersFor(rows){const base=FIELD_DEFINITIONS.map(f=>f.key);const extras=[...new Set(rows.flatMap(r=>Object.keys(r)))].filter(k=>!base.includes(k));return [...base,...extras]}
+function exportCSV(rows,name){if(!rows.length){alert('No rows to export.');return}const h=headersFor(rows);const csv=[h.map(csvCell).join(','),...rows.map(r=>h.map(k=>csvCell(r[k])).join(','))].join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('exportAll').onclick=()=>exportCSV(matches,'cedh-match-log.csv');$('exportFiltered').onclick=()=>exportCSV(chartData,'cedh-chart-data.csv');
+
+function countBy(rows,key){const map={};rows.forEach(r=>{const v=r[key]||'Not recorded';map[v]=(map[v]||0)+1});return map}
+function makeChart(title,type,labels,datasets){const div=document.createElement('div');div.className='chart-card';const h=document.createElement('h3');h.textContent=title;const c=document.createElement('canvas');div.append(h,c);$('chartGrid').append(div);const chart=new Chart(c,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:'#cbd7e6',boxWidth:10,font:{size:10}}}},scales:type==='doughnut'?{}:{x:{ticks:{color:'#aab9ca'},grid:{color:'#26354a'}},y:{beginAtZero:true,ticks:{color:'#aab9ca',precision:0},grid:{color:'#26354a'}}}}});charts.push(chart)}
+function bars(title,key,rows){const m=countBy(rows,key);makeChart(title,'bar',Object.keys(m),[{label:'Matches',data:Object.values(m)}])}
+function seatChart(rows){const labels=['1','2','3','4'];const wins=labels.map(s=>rows.filter(r=>String(r.seat)===s&&r.outcome==='Win').length);const losses=labels.map(s=>rows.filter(r=>String(r.seat)===s&&r.outcome==='Loss').length);const draws=labels.map(s=>rows.filter(r=>String(r.seat)===s&&r.outcome==='Draw').length);makeChart('Win / Loss / Draw by seat','bar',labels,[{label:'Wins',data:wins},{label:'Losses',data:losses},{label:'Draws',data:draws}]);const rate=labels.map((s,i)=>{const n=wins[i]+losses[i]+draws[i];return n?+(wins[i]/n*100).toFixed(1):0});makeChart('Win rate by seat (%)','bar',labels,[{label:'Win rate %',data:rate}])}
+function rateChart(title,key,rows){const groups={};rows.forEach(r=>{const k=r[key]||'Not recorded';groups[k]??={w:0,n:0};groups[k].n++;if(r.outcome==='Win')groups[k].w++});makeChart(title,'bar',Object.keys(groups),[{label:'Win rate %',data:Object.values(groups).map(x=>+(x.w/x.n*100).toFixed(1))}])}
+function renderCharts(rows){charts.forEach(c=>c.destroy());charts=[];$('chartGrid').innerHTML='';if(!rows.length){$('chartGrid').innerHTML='<div class="empty">No match data available. Log matches or import a CSV/XLSX file.</div>';return}
+const wins=rows.filter(r=>r.outcome==='Win').length,losses=rows.filter(r=>r.outcome==='Loss').length,draws=rows.filter(r=>r.outcome==='Draw').length;makeChart('Overall outcomes','doughnut',['Win','Loss','Draw'],[{data:[wins,losses,draws]}]);seatChart(rows);rateChart('Win rate by mulligan size','mulligan_size',rows);rateChart('Win rate by hand type','hand_type',rows);bars('Loss reason breakdown','loss_reason',rows.filter(r=>r.outcome==='Loss'));bars('Draw reason breakdown','draw_reason',rows.filter(r=>r.outcome==='Draw'));bars('Draw context breakdown','draw_context',rows.filter(r=>r.outcome==='Draw'));
+const et=rows.filter(r=>/etali/i.test(r.commander_played||''));if(et.length){bars('Etali first cast outcome','etali_first_cast_outcome',et);bars('Etali first flip quality','etali_first_flip_quality',et)}
+const rg=rows.filter(r=>/rograkh|thrasios|rogthras/i.test(r.commander_played||''));if(rg.length)bars('RogThras Turn 3 mana','rogthras_t3_mana',rg);
+}
+function activateTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));if(name==='analytics')renderCharts(chartData)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
+$('useLocal').onclick=()=>{chartData=matches;$('analyticsSource').textContent='Source: local matches';renderCharts(chartData)};
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{let rows;if(/\.csv$/i.test(file.name)){const text=await file.text();const parsed=Papa.parse(text,{header:true,skipEmptyLines:true,dynamicTyping:false});rows=parsed.data}else{const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})}chartData=rows;$('analyticsSource').textContent=`Source: ${file.name} · ${rows.length} rows` ;renderCharts(rows)}catch(err){alert('Could not read file: '+err.message)}e.target.value=''};
+renderRecent();renderOutcomeFields();renderDeckFields();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
